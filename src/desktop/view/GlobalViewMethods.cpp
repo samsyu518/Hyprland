@@ -17,6 +17,13 @@ using namespace Desktop::View;
 std::vector<SP<IView>> View::getViewsForWorkspace(PHLWORKSPACE ws) {
     std::vector<SP<IView>> views;
 
+    if (!ws)
+        return views;
+
+    const auto MON = ws->m_monitor.lock();
+    if (!MON)
+        return views;
+
     for (const auto& w : g_pCompositor->m_windows) {
         if (!w->aliveAndVisible() || w->m_workspace != ws)
             continue;
@@ -48,7 +55,7 @@ std::vector<SP<IView>> View::getViewsForWorkspace(PHLWORKSPACE ws) {
     }
 
     for (const auto& l : g_pCompositor->m_layers) {
-        if (!l->aliveAndVisible() || l->m_monitor != ws->m_monitor)
+        if (!l->aliveAndVisible() || l->m_monitor != MON)
             continue;
 
         views.emplace_back(l);
@@ -70,7 +77,7 @@ std::vector<SP<IView>> View::getViewsForWorkspace(PHLWORKSPACE ws) {
 
         if (v->type() == VIEW_TYPE_LOCK_SCREEN) {
             const auto LOCK = Desktop::View::CSessionLock::fromView(v);
-            if (LOCK->monitor() != ws->m_monitor)
+            if (LOCK->monitor() != MON)
                 continue;
 
             views.emplace_back(LOCK);
